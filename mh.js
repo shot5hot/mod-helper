@@ -339,6 +339,20 @@
     let cur = win.dur;
     if (cur != null && Math.abs(cur - win.bar.px_cur) > 1.5) cur = null;
     const d = compute(win.bar, repairs, loss, cur);
+    // мод снимает прочность только целыми клетками (100/140 = 0.714%), как в программе (engine.measured_cells):
+    // белая черта по пикселям врёт на ~0.2%, а округление до клетки даёт ровно то, что пишет станок
+    const DC = (W && W.cells[3]) || DCELLS;
+    const cells = pyRound(d.mod_loss * DC / 100);
+    if (Math.abs(cells * 100 / DC - d.mod_loss) <= 0.36) {
+      d.mod_cells = cells;
+      d.mod_loss = cells * 100 / DC;
+      d.max = 100 - d.mod_loss;
+      if (win.bar.avail_at_mark) d.avail = d.max;
+      d.avail = Math.min(d.avail, d.max);
+      d.cur = Math.min(d.cur, d.avail);
+      d.repair_loss = loss && repairs > 0 ? repairs * loss : Math.max(0, d.max - d.avail);
+      d.wear = Math.max(0, d.avail - d.cur);
+    }
     const out = { weapon: W ? W.name : null, durability: d, base: W ? W.base[3] : null, levels: null, notes: [] };
     if (W && win.obs) {
       const { T, notes } = netLevels(W, win.obs, win.digits);

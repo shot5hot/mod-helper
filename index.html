@@ -207,7 +207,7 @@ function show() {
     fig(f1(d.cur) + '%', 'текущая', units(d.cur, r.base)) +
     fig(f1(d.avail) + '%', 'до ремонта', units(d.avail, r.base)) +
     fig(f1(d.max) + '%', 'максимум', units(d.max, r.base)) +
-    fig(d.mod_loss >= 0.05 ? '−' + f1(d.mod_loss) + '%' : '0%', 'снял мод', d.repair_loss >= 0.05 ? `ремонты: −${f1(d.repair_loss)}%` : '', d.mod_loss >= 0.05 ? 'cut' : '');
+    fig(d.mod_loss >= 0.05 ? '−' + f1(d.mod_loss) + '%' : '0%', 'снял мод', [d.mod_cells ? `${d.mod_cells} кл. по 0.714%` : '', d.repair_loss >= 0.05 ? `ремонты: −${f1(d.repair_loss)}%` : ''].filter(Boolean).join(' · '), d.mod_loss >= 0.05 ? 'cut' : '');
   if (!r.levels) {
     $('lv').innerHTML = `<span style="grid-column:1/-1;color:var(--dim)">${r.weapon ? 'Строки параметров не видны на скриншоте.' : 'Шаги мода появятся, когда будет выбран ствол.'}</span>`;
   } else {
